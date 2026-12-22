@@ -1,0 +1,12 @@
+{
+  "train_ratio": 0.7,
+  "purge_bars": 50,
+  "pass_criteria": {
+    "min_oos_trades": 30,
+    "min_total_trades": 100,
+    "min_oos_profit_factor": 1.15,
+    "min_oos_expectancy_r": 0.05,
+    "max_oos_drawdown_pct": 8.0,
+    "require_prop_firm_no_breach": true
+  }
+}

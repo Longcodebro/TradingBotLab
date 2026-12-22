@@ -1,0 +1,13 @@
+{
+  "profile_name": "prop_firm_standard_10k",
+  "initial_capital": 10000.0,
+  "sizing_mode": "risk_pct",
+  "sizing_value": 0.5,
+  "intrabar_policy": "worst_case",
+  "prop_rules": {
+    "enabled": true,
+    "max_daily_loss_pct": 5.0,
+    "max_total_dd_pct": 10.0,
+    "profit_target_pct": 8.0
+  }
+}

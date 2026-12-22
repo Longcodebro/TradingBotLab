@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Raw datasets, local reports & secrets
+datasets/raw/*
+!datasets/raw/.gitkeep
+evaluation/reports/*
+!evaluation/reports/.gitkeep
+_backup/
+.env
+.env.local
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

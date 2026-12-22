@@ -1,0 +1,25 @@
+{
+  "markets": {
+    "BTCUSDT": {
+      "source": "binance",
+      "market_type": "crypto",
+      "commission_rate": 0.0004,
+      "slippage_bps": 2.0,
+      "spread": 0.0
+    },
+    "EURUSDm": {
+      "source": "csv",
+      "market_type": "forex",
+      "commission_rate": 0.000035,
+      "slippage_bps": 1.0,
+      "spread": 0.00008
+    },
+    "XAUUSDm": {
+      "source": "csv",
+      "market_type": "forex",
+      "commission_rate": 0.000035,
+      "slippage_bps": 1.5,
+      "spread": 0.18
+    }
+  }
+}
