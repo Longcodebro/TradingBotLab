@@ -1,3 +1,4 @@
+import argparse
 import json
 from collections import Counter
 from dataclasses import asdict
@@ -19,8 +20,24 @@ from regime.rule_detector import RuleBasedRegimeDetector
 from router.regime_router import RegimeRouterStrategy
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+RAW_DIR = ROOT_DIR / "datasets" / "raw"
 REPORTS_DIR = ROOT_DIR / "evaluation" / "reports"
 DEFAULT_SAMPLE_CSV = ROOT_DIR / "datasets" / "sample" / "EURUSDm_15m_exness_sample.csv"
+
+
+def resolve_default_csv(symbol_prefix: str = "EURUSD") -> tuple[Path, str]:
+    """Ưu tiên file CSV thật mới nhất trong datasets/raw/, nếu chưa có mới fallback sample."""
+    if RAW_DIR.exists():
+        matches = sorted(
+            (p for p in RAW_DIR.glob("*.csv") if symbol_prefix.lower() in p.name.lower()),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        if not matches:
+            matches = sorted(RAW_DIR.glob("*.csv"), key=lambda p: p.stat().st_mtime, reverse=True)
+        if matches:
+            return matches[0], "REAL"
+    return DEFAULT_SAMPLE_CSV, "SAMPLE"
 
 
 def build_default_bots() -> list[BaseStrategy]:
@@ -34,7 +51,7 @@ def build_default_bots() -> list[BaseStrategy]:
 
 
 def run_walk_forward_suite(
-    csv_path: str | Path = DEFAULT_SAMPLE_CSV,
+    csv_path: str | Path | None = None,
     symbol: str = "EURUSDm",
 ) -> dict[str, Any]:
     wf_cfg = load_json_config("walk_forward.json")
@@ -42,7 +59,13 @@ def run_walk_forward_suite(
     purge_bars = int(wf_cfg.get("purge_bars", 50))
     criteria = dict(wf_cfg.get("pass_criteria", {}))
 
-    bars = load_bars_from_csv(csv_path)
+    if csv_path is None:
+        resolved_path, dataset_kind = resolve_default_csv(symbol[:6])
+    else:
+        resolved_path = Path(csv_path)
+        dataset_kind = "REAL" if RAW_DIR in resolved_path.resolve().parents else "CUSTOM"
+
+    bars = load_bars_from_csv(resolved_path)
     split = split_chronological(bars, train_ratio=train_ratio, purge_bars=purge_bars)
 
     # Thống kê phân bố Regime trên toàn chuỗi dữ liệu
@@ -76,7 +99,8 @@ def run_walk_forward_suite(
     summary = {
         "generated_at_utc": datetime.now(UTC).isoformat(),
         "symbol": symbol,
-        "dataset_path": str(Path(csv_path).name),
+        "dataset_kind": dataset_kind,
+        "dataset_path": str(resolved_path.name),
         "total_bars": len(bars),
         "train_bars": len(split.train),
         "purge_bars": split.purge_bars,
@@ -94,8 +118,16 @@ def run_walk_forward_suite(
 
 
 if __name__ == "__main__":
-    result = run_walk_forward_suite()
-    print(f"Walk-Forward done | Symbol={result['symbol']} | Report={result['report_csv']}")
+    parser = argparse.ArgumentParser(description="Run Walk-Forward benchmark on TradingBotLab")
+    parser.add_argument("--csv", type=str, default=None, help="Đường dẫn file CSV OHLCV")
+    parser.add_argument("--symbol", type=str, default="EURUSDm", help="Mã trong markets.json")
+    args = parser.parse_args()
+
+    result = run_walk_forward_suite(csv_path=args.csv, symbol=args.symbol)
+    print(
+        f"Walk-Forward done | Symbol={result['symbol']} | Source={result['dataset_kind']} "
+        f"({result['dataset_path']}) | Report={result['report_csv']}"
+    )
     print(f"Current Regime: {result['current_regime']} | Dist: {result['regime_distribution']}")
     for r in result["rows"]:
         print(

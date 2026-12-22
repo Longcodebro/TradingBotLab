@@ -195,7 +195,7 @@
         tbody.appendChild(tr);
       }
       document.getElementById('reportInfo').textContent =
-        `Dataset: ${d.dataset_path} | File báo cáo CSV: evaluation/reports/${d.report_csv}`;
+        `Nguồn: ${d.dataset_kind || 'SAMPLE'} (${d.dataset_path}) | File báo cáo CSV: evaluation/reports/${d.report_csv}`;
     }
 
     document.getElementById('runBtn').addEventListener('click', async () => {
