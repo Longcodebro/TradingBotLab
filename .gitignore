@@ -10,6 +10,7 @@ datasets/raw/*
 !datasets/raw/.gitkeep
 evaluation/reports/*
 !evaluation/reports/.gitkeep
+live/state/
 _backup/
 .env
 .env.local

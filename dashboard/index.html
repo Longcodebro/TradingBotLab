@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TradingBotLab — Monitor</title>
+  <title>TradingBotLab — Autonomous Survival Monitor</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -15,17 +15,20 @@
       font-size: 13px;
       line-height: 1.45;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; }
+    .wrap { max-width: 1160px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding-bottom: 14px;
-      border-bottom: 1px solid #111111;
+      border-bottom: 2px solid #111111;
       margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; font-weight: 700; }
     .sub { color: #555555; font-size: 12px; margin-top: 2px; }
+    .btn-row { display: flex; gap: 8px; }
     button {
       background: #111111;
       color: #ffffff;
@@ -35,21 +38,20 @@
       font-weight: 600;
       cursor: pointer;
     }
-    button:hover { background: #333333; }
-    button:disabled { opacity: 0.5; cursor: wait; }
+    button.outline { background: #ffffff; color: #111111; }
+    button:hover { opacity: 0.85; }
+    button:disabled { opacity: 0.45; cursor: wait; }
     .grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 12px;
       margin-bottom: 18px;
     }
-    .card {
-      border: 1px solid #d4d4d4;
-      padding: 12px 14px;
-    }
-    .label { color: #666666; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .value { font-size: 18px; font-weight: 700; margin-top: 4px; font-family: ui-monospace, monospace; }
-    section { margin-bottom: 22px; }
+    .card { border: 1px solid #111111; padding: 12px 14px; }
+    .label { color: #555555; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .value { font-size: 17px; font-weight: 700; margin-top: 4px; font-family: ui-monospace, monospace; }
+    .hint { color: #666666; font-size: 11px; margin-top: 3px; font-family: ui-monospace, monospace; }
+    section { margin-bottom: 24px; }
     h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 8px 0; }
     table {
       width: 100%;
@@ -57,17 +59,13 @@
       border: 1px solid #d4d4d4;
       font-size: 12px;
     }
-    th, td {
-      padding: 8px 10px;
-      border-bottom: 1px solid #e5e5e5;
-      text-align: left;
-    }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e5e5e5; text-align: left; }
     th {
       background: #f5f5f5;
       font-weight: 600;
       font-size: 11px;
       text-transform: uppercase;
-      color: #333333;
+      color: #222222;
       border-bottom: 1px solid #111111;
     }
     td.num, th.num { text-align: right; font-family: ui-monospace, monospace; }
@@ -91,58 +89,81 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>TradingBotLab</h1>
-        <div class="sub" id="meta">Đang tải thông số...</div>
+        <h1>TradingBotLab — Autonomous Survival Monitor</h1>
+        <div class="sub" id="meta">Đang tải dữ liệu tự hành cục bộ (DEMO ONLY)...</div>
       </div>
-      <button id="runBtn">Chạy Walk-Forward</button>
+      <div class="btn-row">
+        <button id="syncBtn">Đồng Bộ Giá Thật Ngay</button>
+        <button id="runBtn" class="outline">Chạy Lại Walk-Forward H1</button>
+      </div>
     </header>
 
     <div class="grid">
       <div class="card">
-        <div class="label">Symbol / Dataset</div>
-        <div class="value" id="sym">—</div>
+        <div class="label">Trạng Thái Sinh Tồn ($110/tháng)</div>
+        <div class="value" id="survStatus">—</div>
+        <div class="hint" id="survHint">—</div>
       </div>
       <div class="card">
-        <div class="label">Regime Hiện Tại</div>
-        <div class="value" id="regime">—</div>
+        <div class="label">Live Paper Equity ($50k Quỹ)</div>
+        <div class="value" id="liveEq">—</div>
+        <div class="hint" id="liveUnreal">—</div>
       </div>
       <div class="card">
-        <div class="label">Train / Purge / OOS</div>
-        <div class="value" id="split">—</div>
+        <div class="label">Đệm An Toàn Prop Firm (Max 10%)</div>
+        <div class="value" id="ddCushion">—</div>
+        <div class="hint" id="guardMult">—</div>
       </div>
       <div class="card">
-        <div class="label">Bot Đạt Chuẩn</div>
-        <div class="value" id="passed">—</div>
+        <div class="label">Xác Suất Sống Quỹ 12 Tháng (MC)</div>
+        <div class="value" id="mcProb">—</div>
+        <div class="hint" id="recent90d">—</div>
       </div>
     </div>
 
     <section>
-      <h2>Phân Bố Trạng Thái Thị Trường (Regime)</h2>
-      <div class="bar-row" id="regimeDist"></div>
-    </section>
-
-    <section id="ctaSection" style="display:none;">
-      <h2>Danh Mục CTA 4 Tài Sản (10 Năm Daily — OOS 3 Năm 2024–2026)</h2>
-      <div class="bar-row" id="ctaStats" style="margin-bottom:10px;"></div>
+      <h2>Vị Thế Live Paper/Demo Đang Mở (Danh Mục 2 Trụ Cột: Turtle CTA + Connors RSI-2)</h2>
       <table>
         <thead>
           <tr>
-            <th>Tài sản</th>
-            <th>Khung</th>
-            <th class="num">Risk/Lệnh</th>
-            <th class="num">OOS Lệnh</th>
-            <th class="num">OOS Net %</th>
-            <th class="num">OOS PF</th>
-            <th class="num">OOS Win%</th>
-            <th class="num">Max DD%</th>
+            <th>Nhánh Bot</th>
+            <th>Tài Sản</th>
+            <th>Chiều</th>
+            <th>Ngày Vào</th>
+            <th class="num">Giá Vào</th>
+            <th class="num">Giá Mới Nhất</th>
+            <th class="num">Hard SL</th>
+            <th class="num">Chandelier / SMA Exit</th>
+            <th class="num">PnL Tạm Tính ($)</th>
           </tr>
         </thead>
-        <tbody id="ctaBody"></tbody>
+        <tbody id="openPosBody"></tbody>
+      </table>
+    </section>
+
+    <section id="survStudySection" style="display:none;">
+      <h2>Kiểm Chứng Khắc Nghiệt 10 Năm (2016–2026) — Swap Qua Đêm &amp; Stress 2x Phí</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Kịch Bản Kiểm Chứng</th>
+            <th class="num">Số Lệnh</th>
+            <th class="num">Net %</th>
+            <th class="num">PF</th>
+            <th class="num">Win%</th>
+            <th class="num">Max DD%</th>
+            <th class="num">Worst Day%</th>
+            <th class="num">MC Sống 12T</th>
+            <th class="num">Thu Nhập Quỹ $50k/Tháng (80%)</th>
+            <th>Đủ Nuôi $110/T?</th>
+          </tr>
+        </thead>
+        <tbody id="survStudyBody"></tbody>
       </table>
     </section>
 
     <section>
-      <h2>Bảng So Sánh Bot &amp; Regime Router (Walk-Forward)</h2>
+      <h2>Bảng Nghiên Cứu Walk-Forward Khung H1 (EURUSDm)</h2>
       <table>
         <thead>
           <tr>
@@ -153,11 +174,9 @@
             <th class="num">OOS %</th>
             <th class="num">Win%</th>
             <th class="num">PF</th>
-            <th class="num">Exp R</th>
             <th class="num">Max DD%</th>
-            <th>Prop Firm</th>
-            <th>Kết luận</th>
-            <th>Ghi chú</th>
+            <th>Kết Luận</th>
+            <th>Ghi Chú</th>
           </tr>
         </thead>
         <tbody id="rowsBody"></tbody>
@@ -168,78 +187,105 @@
   </div>
 
   <script>
-    async function loadSummary() {
-      const [sumRes, ctaRes] = await Promise.all([
-        fetch('/api/summary'),
-        fetch('/api/cta').catch(() => null),
+    async function loadAll() {
+      const [liveRes, survRes, sumRes] = await Promise.all([
+        fetch('/api/live').catch(() => null),
+        fetch('/api/survival').catch(() => null),
+        fetch('/api/summary').catch(() => null),
       ]);
-      const data = await sumRes.json();
-      render(data);
-      if (ctaRes && ctaRes.ok) {
-        renderCta(await ctaRes.json());
-      }
+      if (liveRes && liveRes.ok) renderLive(await liveRes.json());
+      if (survRes && survRes.ok) renderSurvivalStudy(await survRes.json());
+      if (sumRes && sumRes.ok) renderSummary(await sumRes.json());
     }
 
-    function renderCta(rep) {
-      const oos = rep.cta_daily_oos_1x;
-      const stress = rep.cta_daily_oos_2x;
-      if (!oos) return;
-      document.getElementById('ctaSection').style.display = 'block';
-      const statsEl = document.getElementById('ctaStats');
-      statsEl.innerHTML = '';
-      const chips = [
-        `OOS 1x: ${oos.net_pct >= 0 ? '+' : ''}${oos.net_pct}% | PF ${oos.pf} | DD -${oos.max_dd_pct}% | WorstDay -${oos.worst_daily_loss_pct}%`,
-        `Stress 2x: ${stress.net_pct >= 0 ? '+' : ''}${stress.net_pct}% | PF ${stress.pf} | DD -${stress.max_dd_pct}%`,
-        `Prop Firm: ${oos.prop_firm_pass ? 'PASS' : 'FAIL'}`,
-      ];
-      for (const txt of chips) {
-        const div = document.createElement('div');
-        div.className = 'bar-chip';
-        div.textContent = txt;
-        statsEl.appendChild(div);
-      }
-      const tbody = document.getElementById('ctaBody');
+    function fmtUsd(v) {
+      const sign = v >= 0 ? '+' : '-';
+      return `${sign}$${Math.abs(v).toFixed(2)}`;
+    }
+
+    function renderLive(st) {
+      const sl = st.survival_ledger || {};
+      document.getElementById('meta').textContent =
+        `Chế độ: ${st.execution_mode} | Tự động đồng bộ mỗi 15 phút | Cập nhật: ${(st.updated_at_utc || '').replace('T', ' ').slice(0, 19)} UTC`;
+      document.getElementById('survStatus').textContent =
+        `${sl.status || '—'} (${sl.survival_coverage_pct || 0}%)`;
+      document.getElementById('survHint').textContent =
+        `Kỳ vọng OOS $50k: $${sl.oos_expected_monthly_payout_50k_usd}/th vs phí $${sl.monthly_burn_usd}/th`;
+      document.getElementById('liveEq').textContent =
+        `$${Number(st.live_equity_usd || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      document.getElementById('liveUnreal').textContent =
+        `Đang mở (${st.open_positions_count || 0} lệnh): ${fmtUsd(st.open_unrealized_usd || 0)}`;
+      document.getElementById('ddCushion').textContent =
+        `Còn ${st.dd_cushion_to_10pct_limit}% (DD hiện tại ${st.current_drawdown_pct}%)`;
+      document.getElementById('guardMult').textContent =
+        `PropRiskGuard Scale: ${st.risk_guard_multiplier}x`;
+      document.getElementById('mcProb').textContent =
+        `${sl.mc_12m_survival_prob_pct || 0}%`;
+      document.getElementById('recent90d').textContent =
+        `TB 90 ngày gần nhất (80%): $${st.recent_90d_monthly_payout_80pct_usd}/tháng`;
+
+      const tbody = document.getElementById('openPosBody');
       tbody.innerHTML = '';
-      for (const leg of (oos.legs || [])) {
+      const positions = st.open_positions || [];
+      if (positions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="muted">Hiện chưa có vị thế mở mới.</td></tr>';
+        return;
+      }
+      for (const p of positions) {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${leg.symbol}</strong></td>
-          <td>${leg.timeframe}</td>
-          <td class="num">${leg.risk_pct}%</td>
-          <td class="num">${leg.trades}</td>
-          <td class="num">${leg.net_pct >= 0 ? '+' : ''}${leg.net_pct.toFixed(2)}%</td>
-          <td class="num">${leg.pf}</td>
-          <td class="num">${leg.wr.toFixed(1)}%</td>
-          <td class="num">-${leg.dd_pct.toFixed(2)}%</td>
+          <td><strong>${p.leg}</strong></td>
+          <td>${p.symbol}</td>
+          <td><span class="badge ${p.side === 'LONG' ? 'pass' : 'fail'}">${p.side}</span></td>
+          <td>${p.entry_date}</td>
+          <td class="num">${p.entry_price}</td>
+          <td class="num">${p.last_price}</td>
+          <td class="num">${p.hard_sl}</td>
+          <td class="num">${p.exit_trigger}</td>
+          <td class="num"><strong>${fmtUsd(p.unrealized_usd)}</strong></td>
         `;
         tbody.appendChild(tr);
       }
     }
 
-    function render(d) {
-      document.getElementById('meta').textContent = 'Cập nhật: ' + (d.generated_at_utc || '').replace('T', ' ').slice(0, 19) + ' UTC';
-      document.getElementById('sym').textContent = d.symbol || '—';
-      document.getElementById('regime').textContent = d.current_regime || '—';
-      document.getElementById('split').textContent = `${d.train_bars} / ${d.purge_bars} / ${d.oos_bars}`;
-      const passCount = (d.rows || []).filter(r => r.verdict === 'PASS').length;
-      document.getElementById('passed').textContent = `${passCount} / ${(d.rows || []).length}`;
-
-      const distEl = document.getElementById('regimeDist');
-      distEl.innerHTML = '';
-      const total = Math.max(d.total_bars || 1, 1);
-      for (const [k, v] of Object.entries(d.regime_distribution || {})) {
-        const pct = ((v / total) * 100).toFixed(1);
-        const div = document.createElement('div');
-        div.className = 'bar-chip';
-        div.textContent = `${k}: ${v} nến (${pct}%)`;
-        distEl.appendChild(div);
+    function renderSurvivalStudy(rep) {
+      const cases = [
+        ['Train 7 Năm (2017–2023) | 1x Swap-Free', rep.train_7y_1x_swapfree],
+        ['OOS 3 Năm (2024–2026) | Exness Swap-Free (1x)', rep.oos_3y_1x_swapfree_exness],
+        ['OOS 3 Năm (2024–2026) | FTMO Có Phí Swap 3.5%/năm', rep.oos_3y_1x_with_swap_ftmo],
+        ['OOS 3 Năm (2024–2026) | Stress 2x Phí + Phí Swap', rep.oos_3y_2x_stress_with_swap],
+      ];
+      document.getElementById('survStudySection').style.display = 'block';
+      const tbody = document.getElementById('survStudyBody');
+      tbody.innerHTML = '';
+      for (const [label, d] of cases) {
+        if (!d) continue;
+        const pay50 = (d.payout_projections_80pct_split || {}).acct_50k_usd_per_mo || 0;
+        const mc = (d.monte_carlo_12m || {}).survival_prob_pct || 0;
+        const ok = pay50 >= 110.0 && d.prop_firm_pass;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${label}</strong></td>
+          <td class="num">${d.total_trades}</td>
+          <td class="num">${d.net_pct >= 0 ? '+' : ''}${d.net_pct.toFixed(2)}%</td>
+          <td class="num">${d.pf.toFixed(2)}</td>
+          <td class="num">${d.win_rate_pct.toFixed(1)}%</td>
+          <td class="num">-${d.max_dd_pct.toFixed(2)}%</td>
+          <td class="num">-${d.worst_daily_loss_pct.toFixed(2)}%</td>
+          <td class="num">${mc}%</td>
+          <td class="num"><strong>$${pay50.toFixed(2)}/th</strong></td>
+          <td><span class="badge ${ok ? 'pass' : 'fail'}">${ok ? 'ĐỦ SỐNG' : 'THIẾU'}</span></td>
+        `;
+        tbody.appendChild(tr);
       }
+    }
 
+    function renderSummary(d) {
       const tbody = document.getElementById('rowsBody');
       tbody.innerHTML = '';
       for (const r of (d.rows || [])) {
-        const tr = document.createElement('tr');
         const cls = r.verdict === 'PASS' ? 'pass' : 'fail';
+        const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>${r.bot_name}</strong><br><span class="muted">${r.bot_id}.py</span></td>
           <td class="num">${r.train_trades}</td>
@@ -248,17 +294,28 @@
           <td class="num">${r.oos_net_pct >= 0 ? '+' : ''}${r.oos_net_pct.toFixed(2)}%</td>
           <td class="num">${r.oos_win_rate.toFixed(1)}%</td>
           <td class="num">${r.oos_pf}</td>
-          <td class="num">${r.oos_exp_r >= 0 ? '+' : ''}${r.oos_exp_r}R</td>
           <td class="num">-${r.oos_dd_pct.toFixed(2)}%</td>
-          <td>${r.oos_prop_verdict}</td>
           <td><span class="badge ${cls}">${r.verdict}</span></td>
           <td class="muted">${r.reasons}</td>
         `;
         tbody.appendChild(tr);
       }
       document.getElementById('reportInfo').textContent =
-        `Nguồn: ${d.dataset_kind || 'SAMPLE'} (${d.dataset_path}) | File báo cáo CSV: evaluation/reports/${d.report_csv}`;
+        `Heartbeat log: live/state/heartbeat.jsonl | Báo cáo sinh tồn: evaluation/reports/survival_study_report.json`;
     }
+
+    document.getElementById('syncBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('syncBtn');
+      btn.disabled = true;
+      btn.textContent = 'Đang đồng bộ Yahoo...';
+      try {
+        const res = await fetch('/api/live/sync', { method: 'POST' });
+        if (res.ok) renderLive(await res.json());
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Đồng Bộ Giá Thật Ngay';
+      }
+    });
 
     document.getElementById('runBtn').addEventListener('click', async () => {
       const btn = document.getElementById('runBtn');
@@ -266,15 +323,15 @@
       btn.textContent = 'Đang chạy...';
       try {
         const res = await fetch('/api/run', { method: 'POST' });
-        const data = await res.json();
-        render(data);
+        if (res.ok) renderSummary(await res.json());
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Chạy Walk-Forward';
+        btn.textContent = 'Chạy Lại Walk-Forward H1';
       }
     });
 
-    loadSummary();
+    loadAll();
+    setInterval(loadAll, 60000);
   </script>
 </body>
 </html>
