@@ -1,6 +1,7 @@
 import pytest
 
 from bots.connors_rsi2 import ConnorsRsi2PullbackStrategy
+from connector.exness_demo_sync import build_demo_sync_plan, verify_mt5_bridge_demo_account
 from core.risk_guard import RiskGuardConfig, compute_risk_multiplier, estimate_overnight_swap_cost
 from live.paper_daemon import (
     LiveAccountForbiddenError,
@@ -50,3 +51,10 @@ def test_connors_rsi2_has_max_four_params_and_live_paper_cycle_runs() -> None:
     status = run_live_paper_cycle(sync_network=False, virtual_prop_capital=50_000.0)
     assert "DEMO ONLY" in status["execution_mode"]
     assert status["survival_ledger"]["monthly_burn_usd"] == 110.0
+
+    # Kiểm chứng MT5 Bridge Connector khóa cứng 2 lớp (server Demo/Trial + trade_mode == 0)
+    verify_mt5_bridge_demo_account({"server": "Exness-MT5Trial9", "trade_mode": 0})
+    with pytest.raises(LiveAccountForbiddenError):
+        verify_mt5_bridge_demo_account({"server": "Exness-MT5Trial9", "trade_mode": 2})
+    plan = build_demo_sync_plan(status, {"server": "Exness-MT5Trial9", "trade_mode": 0})
+    assert plan["guardrail"] == "DEMO_ONLY_VERIFIED"
