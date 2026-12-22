@@ -7,6 +7,13 @@
       "slippage_bps": 2.0,
       "spread": 0.0
     },
+    "BTCUSDm": {
+      "source": "csv",
+      "market_type": "crypto",
+      "commission_rate": 0.0004,
+      "slippage_bps": 2.0,
+      "spread": 15.0
+    },
     "EURUSDm": {
       "source": "csv",
       "market_type": "forex",
@@ -14,12 +21,40 @@
       "slippage_bps": 0.2,
       "spread": 0.00002
     },
+    "GBPUSDm": {
+      "source": "csv",
+      "market_type": "forex",
+      "commission_rate": 0.000035,
+      "slippage_bps": 0.25,
+      "spread": 0.00004
+    },
+    "USDJPYm": {
+      "source": "csv",
+      "market_type": "forex",
+      "commission_rate": 0.000035,
+      "slippage_bps": 0.25,
+      "spread": 0.004
+    },
     "XAUUSDm": {
       "source": "csv",
       "market_type": "forex",
       "commission_rate": 0.000035,
-      "slippage_bps": 1.5,
-      "spread": 0.18
+      "slippage_bps": 0.3,
+      "spread": 0.15
+    },
+    "USOILm": {
+      "source": "csv",
+      "market_type": "commodity",
+      "commission_rate": 0.00005,
+      "slippage_bps": 0.5,
+      "spread": 0.03
+    },
+    "NAS100m": {
+      "source": "csv",
+      "market_type": "index",
+      "commission_rate": 0.00003,
+      "slippage_bps": 0.3,
+      "spread": 1.2
     }
   }
 }

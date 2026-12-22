@@ -4,10 +4,12 @@ import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+from evaluation.cta_portfolio_wf import run_cta_oos_suite
 from evaluation.walk_forward import REPORTS_DIR, run_walk_forward_suite
 
 INDEX_HTML = Path(__file__).resolve().parent / "index.html"
 LATEST_JSON = REPORTS_DIR / "latest_summary.json"
+CTA_JSON = REPORTS_DIR / "cta_oos_report.json"
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
@@ -26,6 +28,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             else:
                 summary = json.loads(LATEST_JSON.read_text(encoding="utf-8"))
             self._send_json(summary)
+            return
+
+        if self.path == "/api/cta":
+            if CTA_JSON.exists():
+                cta = json.loads(CTA_JSON.read_text(encoding="utf-8"))
+            else:
+                cta = run_cta_oos_suite()
+            self._send_json(cta)
             return
 
         if self.path in ("/", "/index.html"):

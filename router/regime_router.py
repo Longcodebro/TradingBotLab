@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from bots.trend_pullback import TrendPullbackStrategy
+from bots.session_breakout import SessionRangeBreakoutStrategy
 from bots.volatility_breakout import VolatilityBreakoutStrategy
 from core.models import Bar
 from core.strategy_base import BaseStrategy, ParamSpec, StrategyContext
@@ -10,11 +10,11 @@ from regime.rule_detector import RuleBasedRegimeDetector
 
 
 class RegimeRouterStrategy(BaseStrategy):
-    """Meta-Strategy chọn đúng bot con theo trạng thái thị trường (hỗ trợ H4+H1 causal)."""
+    """Meta-Strategy chọn bot theo Regime: Trend -> Session Breakout, Range -> Vol Breakout."""
 
     id = "regime_router"
     name = "Regime Router (Meta)"
-    description = "Phân luồng Trend Pullback (thuận chiều Trend) & Volatility Breakout (từ Range)."
+    description = "Phân luồng Session Breakout (thuận Trend) & Volatility Breakout (từ Range)."
     params_schema = [
         ParamSpec("adx_threshold", "float", 25.0, min=15.0, max=40.0, step=1.0, label="ADX Trend"),
         ParamSpec("confirm_bars", "int", 3, min=1, max=10, step=1, label="Confirm Bars"),
@@ -34,7 +34,7 @@ class RegimeRouterStrategy(BaseStrategy):
             extreme_vol_pct=float(self.params["extreme_vol_pct"]),
             use_htf=bool(self.params["use_htf"]),
         )
-        self._trend_bot = trend_bot or TrendPullbackStrategy({})
+        self._trend_bot = trend_bot or SessionRangeBreakoutStrategy({})
         self._breakout_bot = breakout_bot or VolatilityBreakoutStrategy({})
         self._raw_regimes: list[RegimeState] = []
         self._regimes: list[RegimeState] = []
@@ -55,7 +55,15 @@ class RegimeRouterStrategy(BaseStrategy):
         # Không cắt ngang vị thế đang mở của bot cũ khi vừa đổi pha
         if ctx.has_open_position:
             return
-        # Chặn rò lệnh ngay lập tức nếu nến hiện tại vừa nhảy vào vùng NO_TRADE (tin sốc)
+        # Luôn cập nhật biên độ phiên Á cho trend_bot ngay cả khi đang ở NO_TRADE/RANGE
+        if isinstance(self._trend_bot, SessionRangeBreakoutStrategy):
+            from datetime import UTC, datetime
+
+            dt = datetime.fromtimestamp(ctx.bar.time, tz=UTC)
+            if 0 <= dt.hour <= 6:
+                self._trend_bot.on_bar(ctx)
+                return
+
         if self._raw_regimes[ctx.idx] == RegimeState.NO_TRADE:
             return
 
@@ -63,13 +71,11 @@ class RegimeRouterStrategy(BaseStrategy):
         if state in (RegimeState.TREND_UP, RegimeState.TREND_DOWN):
             before = len(ctx._intents)
             self._trend_bot.on_bar(ctx)
-            # Đảm bảo chỉ khớp lệnh thuận chiều Regime (TREND_UP -> LONG, TREND_DOWN -> SHORT)
             if len(ctx._intents) > before:
                 wanted = "buy" if state == RegimeState.TREND_UP else "sell"
                 ctx._intents[before:] = [
                     it for it in ctx._intents[before:] if it.action == wanted
                 ]
         elif state == RegimeState.RANGE:
-            # Đánh phá vỡ sau pha nén trong Range (tránh bắt dao rơi mean-reversion)
             self._breakout_bot.on_bar(ctx)
         # NO_TRADE: đứng ngoài bảo toàn vốn

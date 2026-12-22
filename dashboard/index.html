@@ -121,6 +121,26 @@
       <div class="bar-row" id="regimeDist"></div>
     </section>
 
+    <section id="ctaSection" style="display:none;">
+      <h2>Danh Mục CTA 4 Tài Sản (10 Năm Daily — OOS 3 Năm 2024–2026)</h2>
+      <div class="bar-row" id="ctaStats" style="margin-bottom:10px;"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Tài sản</th>
+            <th>Khung</th>
+            <th class="num">Risk/Lệnh</th>
+            <th class="num">OOS Lệnh</th>
+            <th class="num">OOS Net %</th>
+            <th class="num">OOS PF</th>
+            <th class="num">OOS Win%</th>
+            <th class="num">Max DD%</th>
+          </tr>
+        </thead>
+        <tbody id="ctaBody"></tbody>
+      </table>
+    </section>
+
     <section>
       <h2>Bảng So Sánh Bot &amp; Regime Router (Walk-Forward)</h2>
       <table>
@@ -149,9 +169,51 @@
 
   <script>
     async function loadSummary() {
-      const res = await fetch('/api/summary');
-      const data = await res.json();
+      const [sumRes, ctaRes] = await Promise.all([
+        fetch('/api/summary'),
+        fetch('/api/cta').catch(() => null),
+      ]);
+      const data = await sumRes.json();
       render(data);
+      if (ctaRes && ctaRes.ok) {
+        renderCta(await ctaRes.json());
+      }
+    }
+
+    function renderCta(rep) {
+      const oos = rep.cta_daily_oos_1x;
+      const stress = rep.cta_daily_oos_2x;
+      if (!oos) return;
+      document.getElementById('ctaSection').style.display = 'block';
+      const statsEl = document.getElementById('ctaStats');
+      statsEl.innerHTML = '';
+      const chips = [
+        `OOS 1x: ${oos.net_pct >= 0 ? '+' : ''}${oos.net_pct}% | PF ${oos.pf} | DD -${oos.max_dd_pct}% | WorstDay -${oos.worst_daily_loss_pct}%`,
+        `Stress 2x: ${stress.net_pct >= 0 ? '+' : ''}${stress.net_pct}% | PF ${stress.pf} | DD -${stress.max_dd_pct}%`,
+        `Prop Firm: ${oos.prop_firm_pass ? 'PASS' : 'FAIL'}`,
+      ];
+      for (const txt of chips) {
+        const div = document.createElement('div');
+        div.className = 'bar-chip';
+        div.textContent = txt;
+        statsEl.appendChild(div);
+      }
+      const tbody = document.getElementById('ctaBody');
+      tbody.innerHTML = '';
+      for (const leg of (oos.legs || [])) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${leg.symbol}</strong></td>
+          <td>${leg.timeframe}</td>
+          <td class="num">${leg.risk_pct}%</td>
+          <td class="num">${leg.trades}</td>
+          <td class="num">${leg.net_pct >= 0 ? '+' : ''}${leg.net_pct.toFixed(2)}%</td>
+          <td class="num">${leg.pf}</td>
+          <td class="num">${leg.wr.toFixed(1)}%</td>
+          <td class="num">-${leg.dd_pct.toFixed(2)}%</td>
+        `;
+        tbody.appendChild(tr);
+      }
     }
 
     function render(d) {

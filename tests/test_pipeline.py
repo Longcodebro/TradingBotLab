@@ -1,7 +1,11 @@
 from pathlib import Path
 
+from bots.cta_trailing_trend import CtaTrailingTrendStrategy
+from bots.donchian_trend import DonchianTrendStrategy
 from bots.liquidity_sweep import LiquiditySweepStrategy
+from bots.london_sweep import LondonSweepReversalStrategy
 from bots.range_mean_reversion import RangeMeanReversionStrategy
+from bots.session_breakout import SessionRangeBreakoutStrategy
 from bots.trend_pullback import TrendPullbackStrategy
 from bots.volatility_breakout import VolatilityBreakoutStrategy
 from core.models import Bar
@@ -39,6 +43,10 @@ def test_all_four_bots_and_router_instantiate_with_max_four_params() -> None:
         RangeMeanReversionStrategy({}),
         VolatilityBreakoutStrategy({}),
         LiquiditySweepStrategy({}),
+        SessionRangeBreakoutStrategy({}),
+        DonchianTrendStrategy({}),
+        LondonSweepReversalStrategy({}),
+        CtaTrailingTrendStrategy({}),
         RegimeRouterStrategy({}),
     ]
     for bot in bots:
