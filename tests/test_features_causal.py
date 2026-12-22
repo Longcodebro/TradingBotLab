@@ -5,6 +5,7 @@ import pytest
 from core.models import Bar
 from datasets.splitter import split_chronological
 from features.mean_reversion import compute_rolling_hurst, compute_zscore
+from features.mtf import compute_htf_context
 from features.structure import compute_donchian
 from features.trend_strength import compute_adx, compute_efficiency_ratio, compute_ema_slope
 from features.volatility import compute_atr_percentile, compute_bb_bandwidth_percentile
@@ -93,3 +94,11 @@ def test_all_features_pass_causal_perturbation_test() -> None:
     u2, l2 = compute_donchian(future_mutated, 20)
     _assert_same_prefix(u1, u2, cut)
     _assert_same_prefix(l1, l2, cut)
+
+    # Kiểm chứng đa khung (MTF): cắt ngay giữa 1 bucket HTF cũng không được rò tương lai
+    b1, a1 = compute_htf_context(bars, tf_seconds=3600, ema_fast=5, ema_slow=12, adx_period=7)
+    b2, a2 = compute_htf_context(
+        future_mutated, tf_seconds=3600, ema_fast=5, ema_slow=12, adx_period=7
+    )
+    assert b1[: cut + 1] == b2[: cut + 1]
+    _assert_same_prefix(a1, a2, cut)

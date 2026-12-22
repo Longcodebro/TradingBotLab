@@ -1,5 +1,6 @@
 import math
 from collections.abc import Sequence
+from datetime import UTC, datetime
 
 from core.indicators import compute_atr
 from core.models import Bar
@@ -13,7 +14,7 @@ class VolatilityBreakoutStrategy(BaseStrategy):
 
     id = "volatility_breakout"
     name = "Volatility Breakout"
-    description = "Mua/bán khi giá đóng phá đỉnh/đáy Donchian sau pha nén biên độ thấp."
+    description = "Mua/bán khi giá đóng phá Donchian sau pha nén biên độ (phiên London+NY)."
     params_schema = [
         ParamSpec("donchian_period", "int", 20, min=10, max=100, step=1, label="Donchian Period"),
         ParamSpec("squeeze_pct", "float", 35.0, min=10.0, max=80.0, step=5.0, label="Squeeze Pct"),
@@ -30,6 +31,13 @@ class VolatilityBreakoutStrategy(BaseStrategy):
         i = ctx.idx
         if i < 6 or ctx.has_open_position:
             return
+
+        bar = ctx.bar
+        # Breakout cần dòng tiền mở phiên London/NY để tránh phá vỡ giả phiên Á
+        hour_utc = datetime.fromtimestamp(bar.time, tz=UTC).hour
+        if hour_utc < 7 or hour_utc > 17:
+            return
+
         up = self._upper[i]
         lo = self._lower[i]
         atr = self._atr[i]
@@ -44,7 +52,6 @@ class VolatilityBreakoutStrategy(BaseStrategy):
         if not had_squeeze:
             return
 
-        bar = ctx.bar
         sl_dist = max(atr, bar.close * 0.001) * float(self.params["atr_sl_mult"])
         rr = float(self.params["rr_ratio"])
 

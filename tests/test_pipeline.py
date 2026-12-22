@@ -5,7 +5,7 @@ from bots.range_mean_reversion import RangeMeanReversionStrategy
 from bots.trend_pullback import TrendPullbackStrategy
 from bots.volatility_breakout import VolatilityBreakoutStrategy
 from core.models import Bar
-from evaluation.walk_forward import run_walk_forward_suite
+from evaluation.walk_forward import DEFAULT_SAMPLE_CSV, run_walk_forward_suite
 from regime.hysteresis import apply_hysteresis
 from regime.labels import RegimeState
 from router.regime_router import RegimeRouterStrategy
@@ -46,8 +46,8 @@ def test_all_four_bots_and_router_instantiate_with_max_four_params() -> None:
 
 
 def test_walk_forward_suite_end_to_end_on_sample_csv(tmp_path: Path) -> None:
-    # Kiểm chứng chạy thật trên file dữ liệu mẫu Exness EURUSDm
-    summary = run_walk_forward_suite()
+    # Kiểm chứng chạy thật trên file dữ liệu mẫu Exness EURUSDm (tránh đụng OOS dữ liệu thật)
+    summary = run_walk_forward_suite(csv_path=DEFAULT_SAMPLE_CSV)
     assert summary["symbol"] == "EURUSDm"
     assert summary["train_bars"] > 0
     assert summary["oos_bars"] > 0

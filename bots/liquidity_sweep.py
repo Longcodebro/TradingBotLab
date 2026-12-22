@@ -1,5 +1,6 @@
 import math
 from collections.abc import Sequence
+from datetime import UTC, datetime
 
 from core.indicators import compute_atr
 from core.models import Bar
@@ -12,13 +13,15 @@ class LiquiditySweepStrategy(BaseStrategy):
 
     id = "liquidity_sweep"
     name = "Liquidity Sweep (SMC)"
-    description = "Vào lệnh đảo chiều khi râu nến quét đỉnh/đáy cũ nhưng đóng cửa rút chân."
+    description = (
+        "Vào lệnh đảo chiều khi râu nến quét đỉnh/đáy cũ và rút chân (tránh mở phiên London)."
+    )
     params_schema = [
         ParamSpec("swing_lookback", "int", 20, min=10, max=100, step=1, label="Swing Lookback"),
         ParamSpec(
             "wick_ratio", "float", 0.45, min=0.25, max=0.85, step=0.05, label="Min Wick Ratio"
         ),
-        ParamSpec("atr_sl_mult", "float", 1.2, min=0.5, max=4.0, step=0.1, label="ATR SL Mult"),
+        ParamSpec("atr_sl_mult", "float", 1.5, min=0.5, max=4.0, step=0.1, label="ATR SL Mult"),
         ParamSpec("rr_ratio", "float", 2.5, min=1.0, max=6.0, step=0.25, label="R:R Target"),
     ]
 
@@ -30,13 +33,19 @@ class LiquiditySweepStrategy(BaseStrategy):
         i = ctx.idx
         if ctx.has_open_position:
             return
+
+        bar = ctx.bar
+        # Tránh mở phiên London (07-11 UTC): pha mở rộng xu hướng thật, đánh ngược dễ bị quét SL
+        hour_utc = datetime.fromtimestamp(bar.time, tz=UTC).hour
+        if 7 <= hour_utc <= 11:
+            return
+
         ph = self._prev_high[i]
         pl = self._prev_low[i]
         atr = self._atr[i]
         if any(math.isnan(x) for x in (ph, pl, atr)):
             return
 
-        bar = ctx.bar
         total_range = bar.high - bar.low
         if total_range <= 1e-12:
             return

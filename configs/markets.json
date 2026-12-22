@@ -11,8 +11,8 @@
       "source": "csv",
       "market_type": "forex",
       "commission_rate": 0.000035,
-      "slippage_bps": 1.0,
-      "spread": 0.00008
+      "slippage_bps": 0.2,
+      "spread": 0.00002
     },
     "XAUUSDm": {
       "source": "csv",
