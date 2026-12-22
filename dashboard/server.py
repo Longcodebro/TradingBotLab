@@ -52,7 +52,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         print(f"[BotDashboard] {format % args}")
 
 
-def main(host: str = "127.0.0.1", port: int = 8080) -> None:
+def main(host: str = "127.0.0.1", port: int = 8088) -> None:
     if not LATEST_JSON.exists():
         run_walk_forward_suite()
     server = HTTPServer((host, port), DashboardHandler)
