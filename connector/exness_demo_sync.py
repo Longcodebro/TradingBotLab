@@ -14,8 +14,9 @@ def verify_mt5_bridge_demo_account(account_info: dict[str, Any]) -> None:
     server = str(account_info.get("server", ""))
     trade_mode = account_info.get("trade_mode")
     assert_demo_only_guardrail(mode="EXNESS_MT5_DEMO", server_name=server)
-    if trade_mode != ACCOUNT_TRADE_MODE_DEMO:
-        msg = f"MT5 trade_mode={trade_mode} is NOT ACCOUNT_TRADE_MODE_DEMO (0)!"
+    is_demo_mode = trade_mode == ACCOUNT_TRADE_MODE_DEMO or str(trade_mode).upper() == "DEMO"
+    if not is_demo_mode:
+        msg = f"MT5 trade_mode={trade_mode} is NOT ACCOUNT_TRADE_MODE_DEMO (0 / 'DEMO')!"
         raise LiveAccountForbiddenError(msg)
 
 
@@ -47,7 +48,7 @@ def build_demo_sync_plan(
 
 def probe_local_mt5_bridge(bridge_url: str = "http://127.0.0.1:8001") -> dict[str, Any] | None:
     """Đọc trạng thái tài khoản từ Docker+Wine MT5 Bridge cục bộ nếu đang bật."""
-    req = urllib.request.Request(f"{bridge_url.rstrip('/')}/account", method="GET")
+    req = urllib.request.Request(f"{bridge_url.rstrip('/')}/mt5/account", method="GET")
     try:
         with urllib.request.urlopen(req, timeout=2) as resp:
             payload = dict(json.loads(resp.read().decode("utf-8")))
