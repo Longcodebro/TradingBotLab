@@ -11,7 +11,7 @@ cd "$ROOT_DIR"
 
 echo "=== [1/3] Refreshing latest 1d market bars ==="
 uv run python datasets/fetch_yahoo.py --ticker GC=F --interval 1d --range 10y
-mv -f datasets/raw/GCF_1d_yahoo.csv datasets/raw/XAUUSD_1d_yahoo.csv 2>/dev/null || true
+mv -f datasets/raw/GC=F_1d_yahoo.csv datasets/raw/XAUUSD_1d_yahoo.csv 2>/dev/null || true
 uv run python datasets/fetch_yahoo.py --ticker BTC-USD --interval 1d --range 10y
 uv run python datasets/fetch_yahoo.py --ticker ETH-USD --interval 1d --range 10y
 
