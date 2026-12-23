@@ -4,5 +4,9 @@ __pycache__/
 .env
 .env.local
 _backup/
+live/demo_journal.jsonl
+live/*.log
 datasets/raw/*
 !datasets/raw/.gitkeep
+datasets/processed/*
+!datasets/processed/.gitkeep

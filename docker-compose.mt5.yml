@@ -1,0 +1,16 @@
+services:
+  mt5-demo:
+    image: gmag11/metatrader5_vnc:latest
+    container_name: ${MT5_CONTAINER_NAME:-tradingchart-exness-mt5-demo}
+    environment:
+      - TITLE=Exness MT5 Demo (TradingBotLab)
+    # Chỉ bind loopback nội bộ 127.0.0.1
+    ports:
+      - "127.0.0.1:3010:3000"   # Web VNC để đăng nhập tài khoản Exness Demo
+      - "127.0.0.1:8011:8001"   # Cổng mt5linux bridge
+    volumes:
+      - mt5_demo_config:/config
+    restart: unless-stopped
+
+volumes:
+  mt5_demo_config:

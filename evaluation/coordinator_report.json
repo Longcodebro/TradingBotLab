@@ -1,0 +1,57 @@
+{
+  "generated_at_utc": "2026-12-23T05:35:41.227492+00:00",
+  "stress_1x": {
+    "cost_multiplier": 1.0,
+    "prob_threshold": 0.42,
+    "oos_from_utc": "2025-06-01",
+    "baseline_portfolio": {
+      "trades": 60,
+      "net_pct": 9.11,
+      "pf": 1.95,
+      "wr_pct": 55.0,
+      "exp_r": 0.454,
+      "max_dd_pct": 3.73,
+      "worst_day_pct": -1.19,
+      "pass_rate_pct": 99.6,
+      "fail_dd_pct": 0.0
+    },
+    "model_coordinated_portfolio": {
+      "trades": 53,
+      "net_pct": 6.95,
+      "pf": 1.84,
+      "wr_pct": 52.8,
+      "exp_r": 0.398,
+      "max_dd_pct": 3.31,
+      "worst_day_pct": -1.26,
+      "pass_rate_pct": 98.9,
+      "fail_dd_pct": 0.0
+    }
+  },
+  "stress_2x": {
+    "cost_multiplier": 2.0,
+    "prob_threshold": 0.42,
+    "oos_from_utc": "2025-06-01",
+    "baseline_portfolio": {
+      "trades": 60,
+      "net_pct": 7.73,
+      "pf": 1.83,
+      "wr_pct": 55.0,
+      "exp_r": 0.371,
+      "max_dd_pct": 3.81,
+      "worst_day_pct": -1.21,
+      "pass_rate_pct": 98.2,
+      "fail_dd_pct": 0.0
+    },
+    "model_coordinated_portfolio": {
+      "trades": 53,
+      "net_pct": 6.74,
+      "pf": 1.81,
+      "wr_pct": 52.8,
+      "exp_r": 0.382,
+      "max_dd_pct": 3.37,
+      "worst_day_pct": -1.28,
+      "pass_rate_pct": 98.3,
+      "fail_dd_pct": 0.0
+    }
+  }
+}
